@@ -177,3 +177,14 @@ def create_comment(idobjave: int, idkorisnika: int, tekst: str) -> dict:
 #__________________________________________________________________________________________________
 
 
+def list_myposts(idkorisnika: int, limit: int = 20, offset: int = 0) -> list[dict]:
+    with get_connection() as con:
+        return con.execute(
+            """
+            SELECT idobjave, idkorisnika, naziv, opis, slika, datum
+            FROM objava
+            WHERE idkorisnika = %s
+            LIMIT %s OFFSET %s
+            """,
+            (idkorisnika, limit, offset)
+        ).fetchall()

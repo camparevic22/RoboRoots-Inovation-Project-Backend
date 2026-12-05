@@ -51,9 +51,6 @@ class PostOut(BaseModel):
     opis: str
     slika: str | None = None
     datum: datetime
-    broj_lajkova: int = 0
-    lajkovano: bool = False
-    broj_komentara: int = 0
 
 
 class FeedPostOut(PostOut):
@@ -72,3 +69,5 @@ class CommentOut(BaseModel):
     idkorisnika: int
     tekst: str
     datum: datetime
+
+

@@ -131,3 +131,10 @@ def create_comment(idobjave: int, idkorisnika: int, payload: CommentIn):
     return db.create_comment(idobjave, idkorisnika, payload.tekst)
 
 #__________________________________________________________________________________________________
+
+
+@app.get("/posts/{idkorisnika}/posts", response_model=list[PostOut], tags=["postovi"])
+def list_myposts(idkorisnika: int, limit: int = 20, offset: int = 0):
+    return db.list_myposts(idkorisnika, limit, offset)
+
+
