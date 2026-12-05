@@ -2,7 +2,7 @@
 
 REST API za MaraTalk, malu društvenu mrežu za trkače: nalozi, objave, lajkovi, komentari i obaveštenja. Napravljen u FastAPI-ju, sa PostgreSQL bazom.
 
-Frontend: [InovationProject-Frontend](https://github.com/camparevic22/InovationProject-Frontend)
+Frontend: [InovationProject-Frontend](https://github.com/camparevic22/RoboRoots-Inovation-Project-Frontend)
 
 ## Tehnologije
 
