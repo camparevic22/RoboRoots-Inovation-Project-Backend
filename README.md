@@ -1,8 +1,8 @@
-# RoboRoots backend 
+# RoboRoots backend
 
-REST API za MaraTalk, malu društvenu mrežu za trkače: nalozi, objave, lajkovi, komentari i obaveštenja. Napravljen u FastAPI-ju, sa PostgreSQL bazom.
+REST API za RoboRoots, aplikaciju za deljenje objava: nalozi, objave, lajkovi, komentari i obaveštenja. Napravljen u FastAPI-ju, sa PostgreSQL bazom.
 
-Frontend: [InovationProject-Frontend](https://github.com/camparevic22/RoboRoots-Inovation-Project-Frontend)
+Frontend: [RoboRoots-Inovation-Project-Frontend](https://github.com/camparevic22/RoboRoots-Inovation-Project-Frontend)
 
 ## Tehnologije
 
@@ -25,7 +25,7 @@ pip install -r requirements.txt
 Napravi `.env` fajl u korenu projekta:
 
 ```
-DATABASE_URL=postgresql://korisnik:lozinka@localhost:5432/maratalk
+DATABASE_URL=postgresql://korisnik:lozinka@localhost:5432/roboroots
 ALLOWED_ORIGINS=http://127.0.0.1:5500,http://localhost:5500
 ```
 
@@ -34,8 +34,8 @@ ALLOWED_ORIGINS=http://127.0.0.1:5500,http://localhost:5500
 Napravi bazu i tabele (SQL iz odeljka ispod sačuvaj kao `schema.sql`), pa pokreni server:
 
 ```bash
-createdb maratalk
-psql -d maratalk -f schema.sql
+createdb roboroots
+psql -d roboroots -f schema.sql
 uvicorn app.main:app --reload
 ```
 
@@ -114,5 +114,7 @@ CREATE TABLE komentar (
 
 ## Poznata ograničenja
 
+- Nema autentifikacije posle prijave: rute veruju prosleđenom ID-ju, pa API nije spreman za javnu upotrebu.
+- Lista komentara ne vraća korisničko ime autora.
 
 Lozinke se čuvaju heširane (scrypt sa nasumičnim saltom).
