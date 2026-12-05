@@ -1,4 +1,4 @@
-# RoboRoots backend (MaraTalk)
+# RoboRoots backend 
 
 REST API za MaraTalk, malu društvenu mrežu za trkače: nalozi, objave, lajkovi, komentari i obaveštenja. Napravljen u FastAPI-ju, sa PostgreSQL bazom.
 
