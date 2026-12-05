@@ -47,6 +47,8 @@ class PostIn(BaseModel):
 class PostOut(BaseModel):
     idobjave: int
     idkorisnika: int
+    korisnickoime: str | None = None
+    avatar: str | None = None
     naziv: str
     opis: str
     slika: str | None = None
@@ -70,4 +72,17 @@ class CommentOut(BaseModel):
     tekst: str
     datum: datetime
 
+class CommentStatusOut(BaseModel):
+    komentarisao: bool
+    broj_komentara: int
 
+
+class NotificationOut(BaseModel):
+    tip: Literal["lajk", "komentar"]
+    idobjave: int
+    naziv_objave: str
+    idkorisnika: int
+    korisnickoime: str
+    avatar: str | None = None
+    tekst: str | None = None
+    datum: datetime

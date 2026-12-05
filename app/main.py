@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from psycopg.errors import ForeignKeyViolation
 from app import db
 
-from app.schemas import KorisnikIn, KorisnikLogin, KorisnikOut, KorisnikProfileUpdate, PostIn, PostOut, FeedPostOut, LikeOut, CommentIn, CommentOut
+from app.schemas import KorisnikIn, KorisnikLogin, KorisnikOut,NotificationOut, KorisnikProfileUpdate, PostIn, PostOut, CommentStatusOut, FeedPostOut, LikeOut, CommentIn, CommentOut
 
 
 
@@ -110,7 +110,7 @@ def list_posts(limit: int = 20, offset: int = 0):
 def get_like_status(idobjave: int, idkorisnika: int):
     return db.get_like_status(idobjave, idkorisnika)
 
-@app.get("/posts/{idobjave}/comment", response_model=CommentOut, tags=["postovi"])
+@app.get("/posts/{idobjave}/comment", response_model=CommentStatusOut, tags=["postovi"])
 def get_comment_status(idobjave: int, idkorisnika: int):
     return db.get_comment_status(idobjave, idkorisnika)
 
@@ -167,4 +167,8 @@ def delete_post(idobjave: int):
             detail="Objava sa tim ID-jem ne postoji.",
         )
     return Response(status_code=204)
-    
+
+
+@app.get("/korisnici/{idkorisnika}/notifications", response_model=list[NotificationOut], tags=["obavestenja"])
+def list_notifications(idkorisnika: int, limit: int = 30):
+    return db.list_notifications(idkorisnika, limit)

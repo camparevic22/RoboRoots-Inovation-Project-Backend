@@ -92,12 +92,13 @@ def list_posts(limit: int = 20, offset: int = 0) -> list[dict]:
     with get_connection() as con:
         return con.execute(
             """
-            SELECT idobjave, idkorisnika, naziv, opis, slika, datum
-            FROM objava
-            ORDER BY datum DESC
+            SELECT o.idobjave, o.idkorisnika, k.korisnickoime, k.avatar, o.naziv, o.opis, o.slika, o.datum
+            FROM objava o
+            JOIN korisnik k ON o.idkorisnika = k.idkorisnika
+            ORDER BY o.datum DESC
             LIMIT %s OFFSET %s
             """,
-            (limit, offset)
+            (limit, offset),
         ).fetchall()
 
 def get_like_status(idobjave: int, idkorisnika: int) -> dict:
@@ -209,14 +210,7 @@ def list_myposts(idkorisnika: int, limit: int = 20, offset: int = 0) -> list[dic
 
 
 
-def update_user(
-    idkorisnika: int,
-    ime: str,
-    prezime: str,
-    mail: str,
-    korisnickoime: str,
-    lozinka: str | None = None,
-    avatar: str | None = None,
+def update_user(idkorisnika: int, ime: str, prezime: str, mail: str, korisnickoime: str, lozinka: str | None = None, avatar: str | None = None,
 ) -> dict | None:
     with get_connection() as conn:
         if lozinka:
@@ -260,3 +254,38 @@ def delete_post(idobjave: int) -> bool:
             (idobjave,),
         ).fetchone()
         return deleted is not None
+
+
+def list_notifications(idkorisnika: int, limit: int = 30) -> list[dict]:
+    with get_connection() as con:
+        lajkovi = con.execute(
+            """
+            SELECT 'lajk' AS tip, o.idobjave, o.naziv AS naziv_objave,
+                   k.idkorisnika, k.korisnickoime, k.avatar, NULL AS tekst, l.datum
+            FROM lajk l
+            JOIN objava o ON l.idobjave = o.idobjave
+            JOIN korisnik k ON l.idkorisnika = k.idkorisnika
+            WHERE o.idkorisnika = %s AND l.idkorisnika <> %s
+            ORDER BY l.datum DESC
+            LIMIT %s
+            """,
+            (idkorisnika, idkorisnika, limit)
+        ).fetchall()
+
+        komentari = con.execute(
+            """
+            SELECT 'komentar' AS tip, o.idobjave, o.naziv AS naziv_objave,
+                   k.idkorisnika, k.korisnickoime, k.avatar, c.tekst, c.datum
+            FROM komentar c
+            JOIN objava o ON c.idobjave = o.idobjave
+            JOIN korisnik k ON c.idkorisnika = k.idkorisnika
+            WHERE o.idkorisnika = %s AND c.idkorisnika <> %s
+            ORDER BY c.datum DESC
+            LIMIT %s
+            """,
+            (idkorisnika, idkorisnika, limit)
+        ).fetchall()
+
+        sva = lajkovi + komentari
+        sva.sort(key=lambda x: x["datum"], reverse=True)
+        return sva[:limit]
