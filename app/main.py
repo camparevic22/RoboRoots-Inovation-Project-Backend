@@ -1,0 +1,99 @@
+import os
+import uuid
+from contextlib import asynccontextmanager
+from pathlib import Path
+from psycopg.errors import UniqueViolation
+import psycopg
+from dotenv import dotenv_values
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from psycopg.errors import ForeignKeyViolation
+from app import db
+
+from app.schemas import KorisnikIn, KorisnikLogin, KorisnikOut, KorisnikUpdate, PostIn, PostOut, FeedPostOut
+
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    db.init_db()
+    yield
+
+app = FastAPI(
+    title="RoboRoots",
+    description="Backend",
+    version="0.1.0",
+    lifespan=lifespan,
+)
+
+
+raw_origins = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://127.0.0.1:5500,http://localhost:5500,http://localhost:3000,"
+)
+allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+#__________________________________________________________________________________________________
+
+@app.post("/korisnici", response_model=KorisnikOut,status_code=201, tags = ["korisnici"])
+def create_korisnik(korisnik: KorisnikIn):
+    try:
+        return db.create_user(
+            korisnik.ime,
+            korisnik.prezime,
+            korisnik.mail,
+            korisnik.korisnickoime,
+            korisnik.lozinka,
+        )
+    except UniqueViolation:
+        raise HTTPException(
+            status_code=409,
+            detail="Korisnik sa tim mailom ili korisničkim imenom već postoji.",
+        )
+#__________________________________________________________________________________________________
+
+
+@app.post("/korisnici/login", response_model=KorisnikOut, tags=["korisnici"])
+def login_korisnik(korisnik: KorisnikLogin):
+    user = db.login_user(
+        korisnik.korisnickoime,
+        korisnik.lozinka,
+    )
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Pogrešno korisničko ime ili lozinka.",
+        )
+    return user
+#__________________________________________________________________________________________________
+
+
+
+
+@app.post("/korisnici/{idkorisnika}/posts", response_model=PostOut, status_code=201, tags=["postovi"])
+def create_post(idkorisnika: int, objava: PostIn):
+    try:
+        return db.create_post(
+            idkorisnika,
+            objava.naziv,
+            objava.opis,
+            objava.slika,
+        )
+    except ForeignKeyViolation:
+        raise HTTPException(
+            status_code=404,
+            detail="Korisnik sa tim ID-jem ne postoji.",
+        )
+
+#__________________________________________________________________________________________________
+
+@app.get("/posts", response_model=list[PostOut], tags=["postovi"])
+def list_posts(limit: int = 20, offset: int = 0):
+    return db.list_posts(limit, offset)
