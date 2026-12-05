@@ -100,18 +100,19 @@ def list_posts(limit: int = 20, offset: int = 0) -> list[dict]:
             (limit, offset)
         ).fetchall()
 
-def like_status(idobjave: int, idkorisnika: int) -> dict:
+def get_like_status(idobjave: int, idkorisnika: int) -> dict:
     with get_connection() as con:
         broj = con.execute(
             "SELECT COUNT(*) AS cnt FROM lajk WHERE idobjave = %s",
-            (idobjave),
+            (idobjave,),
         ).fetchone()["cnt"]
-        postoji =  con.execute(
-            "SELECT 1 FROM lajk WHERE idobjave = %s AND WHERE idkorisnika = %s",
+        postoji = con.execute(
+            "SELECT 1 FROM lajk WHERE idobjave = %s AND idkorisnika = %s",
             (idobjave, idkorisnika),
         ).fetchone()
         return {
-            "lajkovano": postoji is not None, "broj lajkova": broj
+            "lajkovano": postoji is not None,
+            "broj_lajkova": broj,
         }
 
 def toggle_like(idobjave: int, idkorisnika: int) -> dict:
@@ -145,6 +146,22 @@ def toggle_like(idobjave: int, idkorisnika: int) -> dict:
 
 
 #__________________________________________________________________________________________________
+
+
+def get_comment_status(idobjave: int, idkorisnika: int) -> dict:
+    with get_connection() as con:
+        broj = con.execute(
+            "SELECT COUNT(*) AS cnt FROM komentar WHERE idobjave = %s",
+            (idobjave,),
+        ).fetchone()["cnt"]
+        postoji = con.execute(
+            "SELECT 1 FROM komentar WHERE idobjave = %s AND idkorisnika = %s",
+            (idobjave, idkorisnika),
+        ).fetchone()
+        return {
+            "komentarisao": postoji is not None,
+            "broj_komentara": broj,
+        }
 
 def list_comments(idobjave: int) -> list[dict]:
     with get_connection() as con:
@@ -188,3 +205,37 @@ def list_myposts(idkorisnika: int, limit: int = 20, offset: int = 0) -> list[dic
             """,
             (idkorisnika, limit, offset)
         ).fetchall()
+    
+
+
+
+def update_user(
+    idkorisnika: int,
+    ime: str,
+    prezime: str,
+    mail: str,
+    korisnickoime: str,
+    lozinka: str | None = None,
+    avatar: str | None = None,
+) -> dict | None:
+    with get_connection() as conn:
+        if lozinka:
+            return conn.execute(
+                """
+                UPDATE korisnik
+                SET ime = %s, prezime = %s, mail = %s, korisnickoime = %s, lozinka = %s, avatar = %s
+                WHERE idkorisnika = %s
+                RETURNING idkorisnika, ime, prezime, mail, korisnickoime, uloga, avatar
+                """,
+                (ime, prezime, mail, korisnickoime, hash_password(lozinka), avatar, idkorisnika),
+            ).fetchone()
+
+        return conn.execute(
+            """
+            UPDATE korisnik
+            SET ime = %s, prezime = %s, mail = %s, korisnickoime = %s, avatar = %s
+            WHERE idkorisnika = %s
+            RETURNING idkorisnika, ime, prezime, mail, korisnickoime, uloga, avatar
+            """,
+            (ime, prezime, mail, korisnickoime, avatar, idkorisnika),
+        ).fetchone()

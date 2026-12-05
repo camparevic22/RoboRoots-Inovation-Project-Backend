@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from psycopg.errors import ForeignKeyViolation
 from app import db
 
-from app.schemas import KorisnikIn, KorisnikLogin, KorisnikOut, KorisnikUpdate, PostIn, PostOut, FeedPostOut, LikeOut, CommentIn, CommentOut
+from app.schemas import KorisnikIn, KorisnikLogin, KorisnikOut, KorisnikProfileUpdate, PostIn, PostOut, FeedPostOut, LikeOut, CommentIn, CommentOut
 
 
 
@@ -110,6 +110,9 @@ def list_posts(limit: int = 20, offset: int = 0):
 def get_like_status(idobjave: int, idkorisnika: int):
     return db.get_like_status(idobjave, idkorisnika)
 
+@app.get("/posts/{idobjave}/comment", response_model=CommentOut, tags=["postovi"])
+def get_comment_status(idobjave: int, idkorisnika: int):
+    return db.get_comment_status(idobjave, idkorisnika)
 
 #__________________________________________________________________________________________________
 
@@ -138,3 +141,16 @@ def list_myposts(idkorisnika: int, limit: int = 20, offset: int = 0):
     return db.list_myposts(idkorisnika, limit, offset)
 
 
+@app.put("/korisnici/{idkorisnika}", response_model=KorisnikOut, tags=["korisnici"])
+def update_korisnik(idkorisnika: int, podaci: KorisnikProfileUpdate):
+    try:
+        user = db.update_user(idkorisnika, podaci.ime, podaci.prezime, podaci.mail, podaci.korisnickoime, podaci.lozinka, podaci.avatar,
+        )
+        if not user:
+            raise HTTPException(status_code=404, detail="Korisnik ne postoji.")
+        return user
+    except UniqueViolation:
+        raise HTTPException(
+            status_code=409,
+            detail="Korisnik sa tim mailom ili korisničkim imenom već postoji.",
+        )

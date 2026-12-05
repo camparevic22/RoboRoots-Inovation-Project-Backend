@@ -12,13 +12,13 @@ class KorisnikIn(BaseModel):
     korisnickoime: str = Field(min_length=1, max_length=40)
     lozinka: str = Field(min_length=8, max_length=128)
 
-class KorisnikUpdate(BaseModel):
+class KorisnikProfileUpdate(BaseModel):
     ime: str = Field(min_length=1, max_length=40)
     prezime: str = Field(min_length=1, max_length=40)
     mail: str = Field(min_length=5, max_length=100, pattern=MAIL)
     korisnickoime: str = Field(min_length=1, max_length=40)
-    lozinka: str | None = Field(default=None, min_length=8, max_length=128, description="Ostavi prazno da lozinka ostane ista")
-    uloga: Literal["korisnik", "admin"] = "korisnik"
+    lozinka: str | None = Field(default=None, min_length=8, max_length=128)
+    avatar: str | None = None
 
 class KorisnikOut(BaseModel):
     idkorisnika: int
