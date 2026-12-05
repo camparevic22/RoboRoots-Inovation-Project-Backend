@@ -154,3 +154,17 @@ def update_korisnik(idkorisnika: int, podaci: KorisnikProfileUpdate):
             status_code=409,
             detail="Korisnik sa tim mailom ili korisničkim imenom već postoji.",
         )
+
+#__________________________________________________________________________________________________
+
+
+@app.delete("/posts/{idobjave}", status_code=204, tags=["postovi"])
+def delete_post(idobjave: int):
+    obrisano = db.delete_post(idobjave)
+    if not obrisano:
+        raise HTTPException(
+            status_code=404,
+            detail="Objava sa tim ID-jem ne postoji.",
+        )
+    return Response(status_code=204)
+    

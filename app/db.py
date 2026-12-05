@@ -239,3 +239,24 @@ def update_user(
             """,
             (ime, prezime, mail, korisnickoime, avatar, idkorisnika),
         ).fetchone()
+
+
+#__________________________________________________________________________________________________
+
+
+#__________________________________________________________________________________________________
+
+
+def delete_post(idobjave: int) -> bool:
+    with get_connection() as con:
+        con.execute("DELETE FROM lajk WHERE idobjave = %s", (idobjave,))
+        con.execute("DELETE FROM komentar WHERE idobjave = %s", (idobjave,))
+        deleted = con.execute(
+            """
+            DELETE FROM objava
+            WHERE idobjave = %s
+            RETURNING idobjave
+            """,
+            (idobjave,),
+        ).fetchone()
+        return deleted is not None
