@@ -55,3 +55,17 @@ class PostOut(BaseModel):
 
 class FeedPostOut(PostOut):
     korisnickoime: str
+
+class LikeOut(BaseModel):
+    lajkovano: bool
+    broj_lajkova: int
+
+class CommentIn(BaseModel):
+    tekst: str = Field(min_length=1, max_length=500)
+
+class CommentOut(BaseModel):
+    idkomentara: int
+    idobjave: int
+    idkorisnika: int
+    tekst: str
+    datum: datetime

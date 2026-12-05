@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from psycopg.errors import ForeignKeyViolation
 from app import db
 
-from app.schemas import KorisnikIn, KorisnikLogin, KorisnikOut, KorisnikUpdate, PostIn, PostOut, FeedPostOut
+from app.schemas import KorisnikIn, KorisnikLogin, KorisnikOut, KorisnikUpdate, PostIn, PostOut, FeedPostOut, LikeOut, CommentIn, CommentOut
 
 
 
@@ -97,3 +97,37 @@ def create_post(idkorisnika: int, objava: PostIn):
 @app.get("/posts", response_model=list[PostOut], tags=["postovi"])
 def list_posts(limit: int = 20, offset: int = 0):
     return db.list_posts(limit, offset)
+
+
+
+@app.get("/posts", response_model=list[PostOut], tags=["postovi"])
+def list_posts(limit: int = 20, offset: int = 0):
+    return db.list_posts(limit, offset)
+
+
+
+@app.get("/posts/{idobjave}/like", response_model=LikeOut, tags=["postovi"])
+def get_like_status(idobjave: int, idkorisnika: int):
+    return db.get_like_status(idobjave, idkorisnika)
+
+
+#__________________________________________________________________________________________________
+
+
+@app.post("/posts/{idobjave}/like", response_model=LikeOut, tags=["postovi"])
+def toggle_like(idobjave: int, idkorisnika: int):
+    return db.toggle_like(idobjave, idkorisnika)
+
+
+
+@app.get("/posts/{idobjave}/comments", response_model=list[CommentOut], tags=["komentari"])
+def list_comments(idobjave: int):
+    return db.list_comments(idobjave)
+
+
+
+@app.post("/posts/{idobjave}/comments", response_model=CommentOut, tags=["komentari"])
+def create_comment(idobjave: int, idkorisnika: int, payload: CommentIn):
+    return db.create_comment(idobjave, idkorisnika, payload.tekst)
+
+#__________________________________________________________________________________________________

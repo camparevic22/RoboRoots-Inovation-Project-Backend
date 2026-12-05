@@ -99,3 +99,81 @@ def list_posts(limit: int = 20, offset: int = 0) -> list[dict]:
             """,
             (limit, offset)
         ).fetchall()
+
+def like_status(idobjave: int, idkorisnika: int) -> dict:
+    with get_connection() as con:
+        broj = con.execute(
+            "SELECT COUNT(*) AS cnt FROM lajk WHERE idobjave = %s",
+            (idobjave),
+        ).fetchone()["cnt"]
+        postoji =  con.execute(
+            "SELECT 1 FROM lajk WHERE idobjave = %s AND WHERE idkorisnika = %s",
+            (idobjave, idkorisnika),
+        ).fetchone()
+        return {
+            "lajkovano": postoji is not None, "broj lajkova": broj
+        }
+
+def toggle_like(idobjave: int, idkorisnika: int) -> dict:
+    with get_connection() as con:
+        postoji = con.execute(
+            "SELECT 1 FROM lajk WHERE idobjave = %s AND idkorisnika = %s",
+            (idobjave, idkorisnika)
+        ).fetchone()
+
+        if postoji:
+            con.execute(
+                "DELETE FROM lajk WHERE idobjave = %s AND idkorisnika = %s",
+                (idobjave, idkorisnika)
+            )
+            lajkovano = False
+        else:
+            con.execute(
+                "INSERT INTO lajk (idobjave, idkorisnika) VALUES (%s, %s)",
+                (idobjave, idkorisnika)
+            )
+            lajkovano = True
+
+        broj = con.execute(
+            "SELECT COUNT(*) AS cnt FROM lajk WHERE idobjave = %s",
+            (idobjave,)
+        ).fetchone()["cnt"]
+
+        return {"lajkovano": lajkovano, "broj_lajkova": broj}
+
+#__________________________________________________________________________________________________
+
+
+#__________________________________________________________________________________________________
+
+def list_comments(idobjave: int) -> list[dict]:
+    with get_connection() as con:
+        return con.execute(
+            """
+            SELECT idkomentara, idobjave, idkorisnika, tekst, datum
+            FROM komentar
+            WHERE idobjave = %s
+            ORDER BY datum ASC
+            """,
+            (idobjave,)
+        ).fetchall()
+
+    
+def create_comment(idobjave: int, idkorisnika: int, tekst: str) -> dict:
+    with get_connection() as con:
+        return con.execute(
+            """
+            INSERT INTO komentar (idobjave, idkorisnika, tekst)
+            VALUES (%s, %s, %s)
+            RETURNING idkomentara, idobjave, idkorisnika, tekst, datum
+            """,
+            (idobjave, idkorisnika, tekst)
+        ).fetchone()
+
+
+#__________________________________________________________________________________________________
+
+
+#__________________________________________________________________________________________________
+
+
